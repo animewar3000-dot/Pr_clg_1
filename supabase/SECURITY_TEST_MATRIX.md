@@ -16,8 +16,9 @@ This matrix distinguishes automated PostgreSQL smoke coverage from checks that s
 
 ## Automated checks currently in CI
 
-- Apply migrations 001, 002 and 003 to a clean Supabase-compatible PostgreSQL database with Auth and Storage schemas.
+- Apply migrations 001–004 to a clean Supabase-compatible PostgreSQL database with Auth and Storage schemas.
 - Verify role-management RPCs are SECURITY DEFINER, unavailable to anon, executable by authenticated callers only through their internal authorization checks, and role_assignments has no direct client INSERT/UPDATE/DELETE privileges.
+- Verify all campus-data SECURITY DEFINER RPCs are unavailable to anon, internal trigger helpers are unavailable to client roles, and the Campus ID generator has a fixed search_path.
 - Verify College Admin cannot grant/revoke College Admin or Super Admin; Super Admin can grant/revoke College Admin but cannot grant Super Admin.
 - Verify cross-college scope IDs, self-role changes and removal of the last active College Admin are rejected.
 - Verify account invitation requires an authenticated College Admin or Super Admin and the Auth trigger provisions a pending profile with only the student role.
@@ -35,7 +36,7 @@ This matrix distinguishes automated PostgreSQL smoke coverage from checks that s
 
 ## Required before a real campus pilot
 
-1. Apply migrations 001–003 to the intended Supabase project and confirm the migration history. Deploy invite-campus-user with JWT verification enabled and test invitation email delivery.
+1. Apply migrations 001–004 to the intended Supabase project and confirm the migration history. Deploy invite-campus-user with JWT verification enabled, configure APP_URL and APP_ORIGIN secrets, and test invitation email delivery.
 2. Test with separate accounts for each role, including a second college in a staging database.
 3. Test Storage upload, signed URL expiry, cross-college path access and unauthorized object IDs.
 4. Test private-room and DM access after membership removal and blocking.
