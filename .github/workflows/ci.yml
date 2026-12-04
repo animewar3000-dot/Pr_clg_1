@@ -74,6 +74,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d campos_test -v ON_ERROR_STOP=1 -f supabase/migrations/003_user_role_management.sql
+      - name: Restrict privileged RPC execution
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d campos_test -v ON_ERROR_STOP=1 -f supabase/migrations/004_lock_down_privileged_rpc_execution.sql
       - name: Verify user and role management security
         env:
           PGPASSWORD: postgres
