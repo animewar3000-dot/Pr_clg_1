@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CheckCircle2, Clock3, Shield, Users } from 'lucide-react';
 import { getSupabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
+import { UserRoleManagement } from './UserRoleManagement';
 
 type PendingCampusUser = {
   id: string;
@@ -135,10 +136,12 @@ export function AdminPage() {
         )}
       </section>
 
+      <UserRoleManagement />
+
       <section className="rounded-2xl border border-[#172B4D]/10 bg-[#F8F5EC] p-5">
         <h3 className="font-extrabold text-[#172B4D]">Security note</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Role assignments, suspensions, moderation decisions and institutional configuration remain restricted to trusted administrative workflows. This screen currently implements account approval only; it does not pretend that the other controls are live.
+          This workspace supports pending-account approval, campus-member invitations, same-college account listing and scoped role grants or revocations. Role changes are enforced by guarded database functions; administrators cannot change their own roles, cross college boundaries, or remove the final active College Admin. Account suspension, moderation and broader institutional configuration are not available here.
         </p>
       </section>
     </div>

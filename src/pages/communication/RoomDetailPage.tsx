@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSupabase } from '../../lib/supabase';
 import { useAuth } from '../../contexts/AuthContext';
@@ -13,19 +13,24 @@ export function RoomDetailPage() {
   const supabase = getSupabase();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
+  const initialRoom = (location.state as { room?: Room } | null)?.room ?? null;
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch room details
-  const { data: room } = useQuery({
+  const roomQuery = useQuery<Room | null>({
     queryKey: ['room', roomId],
     queryFn: async () => {
       if (!supabase || !roomId) return null;
-      const { data } = await supabase.from('rooms').select('*').eq('id', roomId).single();
+      const { data, error } = await supabase.from('rooms').select('*').eq('id', roomId).single();
+      if (error) throw error;
       return data as Room | null;
     },
+    initialData: initialRoom ?? undefined,
     enabled: !!supabase && !!roomId,
   });
+  const room = roomQuery.data;
 
   // Fetch messages
   const { data: messages } = useQuery({
@@ -90,10 +95,16 @@ export function RoomDetailPage() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div>
-          <h1 className="text-lg font-semibold">{room?.name || 'Room'}</h1>
+          <h1 className="text-lg font-semibold">{room?.name || (roomQuery.isLoading ? 'Loading room…' : 'Room details unavailable')}</h1>
           {room?.description && <p className="text-sm text-gray-500">{room.description}</p>}
         </div>
       </div>
+
+      {roomQuery.isError && (
+        <p role="alert" className="border-b border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Room details could not be refreshed. {roomQuery.error instanceof Error ? roomQuery.error.message : 'Check your room access and try again.'}
+        </p>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto py-4 space-y-3">

@@ -62,10 +62,11 @@ export function StudyGroupsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['study-groups'] });
       setShowCreate(false);
+      reset();
     },
   });
 
-  const { register, handleSubmit, formState: { errors } } = useForm<any>({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<any>({
     resolver: zodResolver(studyGroupSchema) as any,
   });
 
@@ -98,9 +99,14 @@ export function StudyGroupsPage() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Max Members</label>
               <input type="number" {...register('maxMembers', { valueAsNumber: true })} className="w-full px-3 py-2 border border-gray-300 rounded-md" />
             </div>
-            <button type="submit" disabled={createMutation.isPending} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
-              {createMutation.isPending ? 'Creating...' : 'Create Group'}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="submit" disabled={createMutation.isPending} className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                {createMutation.isPending ? 'Creating...' : 'Create Group'}
+              </button>
+              <button type="button" onClick={() => { setShowCreate(false); reset(); }} disabled={createMutation.isPending} className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                Cancel
+              </button>
+            </div>
           </form>
         </div>
       )}
