@@ -92,8 +92,8 @@ BEGIN
     RAISE EXCEPTION 'College administrator permission required';
   END IF;
 
-  IF p_scope_id IS NULL THEN
-    RAISE EXCEPTION 'A role scope is required';
+  IF p_scope_type IS NULL OR p_scope_type NOT IN ('college', 'department', 'program', 'section') THEN
+    RAISE EXCEPTION 'Unsupported role scope';
   END IF;
 
   IF p_scope_type = 'college' THEN
