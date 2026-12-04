@@ -71,6 +71,7 @@ export function Layout() {
 
   const isAdmin = hasAnyRole(['college_admin', 'super_admin', 'department_admin']);
   const activeItem = quickLinks.find(item => location.pathname === item.href || location.pathname.startsWith(item.href + '/'));
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
   const sidebarWidth = collapsed ? 'lg:pl-[88px]' : 'lg:pl-[264px]';
   const userLabel = profile?.display_name || user?.email || 'Campus member';
 
@@ -86,6 +87,7 @@ export function Layout() {
       const isSlash = event.key === '/' && !isTypingTarget(event.target);
       if (isCommandK || isSlash) {
         event.preventDefault();
+        setQuickActionsOpen(false);
         setSearchOpen(true);
       }
       if (event.key === 'Escape') {
@@ -162,9 +164,9 @@ export function Layout() {
           </button>
           <div className="min-w-0 flex-1">
             <p className="hidden text-[10px] font-black tracking-[.18em] text-[#386BE8] sm:block">YOUR CAMPUS / CONNECTED</p>
-            <h1 className="truncate text-base font-extrabold text-[#172B4D]">{activeItem?.name || 'CampOS'}</h1>
+            <h1 className="truncate text-base font-extrabold text-[#172B4D]">{activeItem?.name || (isAdminRoute ? 'Administration' : 'CampOS')}</h1>
           </div>
-          <button type="button" onClick={() => setSearchOpen(true)} className="flex h-10 min-w-0 items-center gap-3 rounded-xl border border-[#172B4D]/10 bg-white px-3 text-left text-sm text-slate-500 transition hover:border-[#386BE8]/40 sm:w-[260px] lg:w-[320px]" aria-label="Search CampOS pages (Control or Command K)">
+          <button type="button" onClick={() => { setQuickActionsOpen(false); setSearchOpen(true); }} className="flex h-10 min-w-0 items-center gap-3 rounded-xl border border-[#172B4D]/10 bg-white px-3 text-left text-sm text-slate-500 transition hover:border-[#386BE8]/40 sm:w-[260px] lg:w-[320px]" aria-label="Search CampOS pages (Control or Command K)">
             <Search size={16} className="shrink-0" />
             <span className="flex-1 truncate">Search CampOS pages...</span>
             <kbd className="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-bold text-slate-400 sm:inline-flex"><Command size={10} /> K</kbd>
@@ -179,7 +181,7 @@ export function Layout() {
             </button>
           </div>
           <div className="relative">
-            <button type="button" onClick={() => setQuickActionsOpen(value => !value)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#386BE8] px-3 text-sm font-extrabold text-white shadow-lg shadow-[#386BE8]/15 transition hover:-translate-y-0.5 hover:bg-[#2859CB] sm:px-4">
+            <button type="button" onClick={() => setQuickActionsOpen(value => { const next = !value; if (next) setSearchOpen(false); return next; })} className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#386BE8] px-3 text-sm font-extrabold text-white shadow-lg shadow-[#386BE8]/15 transition hover:-translate-y-0.5 hover:bg-[#2859CB] sm:px-4">
               <Plus size={17} /> <span className="hidden sm:inline">Quick action</span>
             </button>
             <AnimatePresence>
