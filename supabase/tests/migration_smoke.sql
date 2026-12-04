@@ -99,6 +99,15 @@ BEGIN
     RAISE EXCEPTION 'Admin verification queue did not return the pending student';
   END IF;
 
+  -- Exercise the new admin APIs, not only their grants and function metadata.
+  IF (SELECT count(*) FROM public.list_campus_scope_options('college')) <> 1 THEN
+    RAISE EXCEPTION 'College role-scope RPC did not return the caller college';
+  END IF;
+
+  IF (SELECT count(*) FROM public.list_managed_campus_users()) <> 3 THEN
+    RAISE EXCEPTION 'Managed campus account RPC did not return all college accounts';
+  END IF;
+
   BEGIN
     PERFORM public.approve_campus_user('00000000-0000-4000-8000-000000000003');
     RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'Unverified email must not be approved';
