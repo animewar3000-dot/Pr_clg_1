@@ -159,10 +159,12 @@ export function RoomsPage() {
             const isMember = myRoomIds?.includes(room.id);
             return (
               <div key={room.id} className="group rounded-2xl border border-[#172B4D]/10 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#386BE8]/30 hover:shadow-xl hover:shadow-[#172B4D]/5">
-                <Link to={`/rooms/${room.id}`} className="font-semibold text-gray-900 hover:text-blue-600">{room.name}</Link>
-                <p className="text-sm text-gray-500 mt-1 line-clamp-2">{room.description || 'No description'}</p>
-                <div className="flex items-center justify-between mt-3">
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{room.type.replace(/_/g, ' ')}</span>
+                <Link to={`/rooms/${room.id}`} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#386BE8] focus-visible:ring-offset-2">
+                  <h3 className="font-semibold text-gray-900 transition group-hover:text-blue-600">{room.name}</h3>
+                  <p className="text-sm text-gray-500 mt-1 line-clamp-2">{room.description || 'No description'}</p>
+                  <span className="mt-3 inline-flex text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">{room.type.replace(/_/g, ' ')}</span>
+                </Link>
+                <div className="flex items-center justify-end mt-3">
                   {!isMember && room.visibility === 'public' && (
                     <button disabled={joinMutation.isPending} onClick={() => joinMutation.mutate(room.id)} className="text-xs text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50">
                       Join
